@@ -69,19 +69,31 @@ Ejecuta: `npx tsx scripts/fetch-calendar.ts <targetDate>`
 
 Donde `<targetDate>` es la fecha en formato ISO (ej: 2026-08-03).
 
+**IMPORTANTE**: Las reuniones se filtran por la fecha LOCAL (Argentina), no por UTC.
+
+- Una reunión que comienza el 3 de agosto a las 23:30 UTC pero a las 20:30 Argentina es del 3 de agosto.
+- Una reunión que comienza el 4 de agosto a las 01:20 UTC pero a las 22:20 Argentina es del 3 de agosto.
+- Usa los campos `startLocal` y `endLocal` para determinar la fecha de la reunión.
+
 Lee el archivo generado `.tmp/calendar.json` que contiene:
 
 ```json
 {
+  "timeZone": "America/Argentina/Buenos_Aires",
   "meetings": [
     {
       "title": "Nombre reunión",
       "start": "2026-08-03T10:00:00Z",
-      "end": "2026-08-03T11:00:00Z"
+      "end": "2026-08-03T11:00:00Z",
+      "startLocal": "2026-08-03T07:00:00",
+      "endLocal": "2026-08-03T08:00:00",
+      "timeZone": "America/Argentina/Buenos_Aires"
     }
   ]
 }
 ```
+
+**Nota importante**: Los campos `start` y `end` están en UTC. Los campos `startLocal` y `endLocal` están en la zona horaria del usuario. Usa los campos locales para mostrar los horarios correctos.
 
 ### 5. Obtener tareas activas de Jira
 
@@ -119,11 +131,17 @@ Extrae de cada issue:
 
 ### 7. Obtener worklogs de Tempo
 
-Ejecuta: `npx tsx scripts/fetch-tempo.ts <worklogDate>`
+**Paso 1**: Ejecuta el script
 
-Donde `<worklogDate>` es la fecha del último día hábil en formato ISO.
+```bash
+npx tsx scripts/fetch-tempo.ts <worklogDate>
+```
 
-Lee el archivo generado `.tmp/tempo.json` que contiene:
+Donde `<worklogDate>` es la fecha del último día hábil en formato ISO (ej: 2026-08-03).
+
+**Paso 2**: Lee el archivo generado `.tmp/tempo.json`
+
+El archivo debe contener:
 
 ```json
 {
@@ -137,6 +155,13 @@ Lee el archivo generado `.tmp/tempo.json` que contiene:
   ]
 }
 ```
+
+**IMPORTANTE**:
+
+- Si el archivo está vacío (`{"worklogs": []}`), significa que el script no encontró worklogs para esa fecha
+- Verifica que la fecha sea correcta (último día hábil)
+- Si el script falla, mostrará un error en la consola
+- El archivo SIEMPRE debe tener la estructura `{"worklogs": [...]}`
 
 ### 8. Resolver issue.id a Jira KEY y título
 
@@ -163,7 +188,11 @@ Construye un mapa `issueId -> { key, title, status }` para resolver cada worklog
    - Agrupar por `issueId` (deduplicar tareas con múltiples worklogs)
    - Ordenar por `startedAt` del primer worklog de cada tarea
 
-2. Resultado: lista de tareas únicas ordenadas cronológicamente
+2. **Worklogs de registro de horas asociados a reuniones**:
+   - Si un worklog pertenece a la tarea `MX27694-10` (Registro horas GETM) y su descripción coincide con el título de una reunión del `worklogDate`, no se muestra como tarea Jira.
+   - En su lugar, se representa como `- [SESIONES] Nombre de la reunión` en `trabajo realizado`.
+
+3. Resultado: lista de tareas únicas ordenadas cronológicamente
 
 #### Trabajo planificado
 
@@ -171,11 +200,16 @@ Construye un mapa `issueId -> { key, title, status }` para resolver cada worklog
    - Tareas activas de Jira (paso 5)
    - Reuniones de Google Calendar (paso 4)
 
-2. Filtrar:
+2. Filtrar tareas y reuniones:
+   - **IMPORTANTE**: Usa `startLocal` para determinar la fecha de la reunión, NO `start`
+   - Solo incluir reuniones cuya fecha local sea igual a `targetDate`
    - Excluir reuniones cuyo título coincida con `calendar.excludedMeetings`
-   - No duplicar tareas que ya aparecen en "trabajo realizado"
+   - No excluir una tarea de Jira solo porque también aparezca en "trabajo realizado"
+   - Dentro de "trabajo planificado", no duplicar tareas ni reuniones entre sí
 
 3. Resultado: lista de tareas activas + reuniones no excluidas
+
+**EJEMPLO**: Una reunión con `startLocal: "2026-08-03T20:30:00"` es del 3 de agosto, aunque `start` sea "2026-08-03T23:30:00Z".
 
 #### Bloqueos
 
@@ -198,7 +232,11 @@ Si alguna validación falla, reporta el error específico y no generes la Daily.
 
 ### 11. Generar respuesta final
 
-Sigue el formato obligatorio exactamente:
+**FORMATO EXACTO OBLIGATORIO**
+
+El resultado final SIEMPRE debe entregarse dentro de un bloque de código usando triple backtick (```), sin indicar lenguaje. Esto evita que el cliente (IDE, chat) interprete el markdown y permite al usuario copiar los caracteres `\*`y`-` tal cual.
+
+El contenido dentro del bloque debe ser exactamente:
 
 ```
 *¿En qué trabajaste en tu anterior día de trabajo?*
@@ -213,49 +251,29 @@ Sigue el formato obligatorio exactamente:
 
 #### Sección: Trabajo realizado
 
-- Si hay worklogs: lista `- [KEY] Título` ordenada por `startedAt`
+- Si hay worklogs: lista de items con `- [KEY] Título` ordenada por `startedAt`
 - Si no hay worklogs: `Sin actividad registrada.`
-
-Ejemplo:
-
-```
-*¿En qué trabajaste en tu anterior día de trabajo?*
-- [INT0012-5109] Generar listado de servicios batch que ya están deprecados
-- [MX27694-5214] Taggeo V2
-```
 
 #### Sección: Trabajo planificado
 
-- Tareas activas como `- [KEY] Título`
-- Reuniones como `- [SESIONES] Nombre`
+- Tareas activas como items: `- [KEY] Título`
+- Reuniones como items: `- [SESIONES] Nombre`
 - Si no hay nada: solo el encabezado, sin contenido
-
-Ejemplo:
-
-```
-*¿En qué planeas trabajar hoy?*
-- [INT0012-5109] Generar listado de servicios batch que ya están deprecados
-- [SESIONES] Daily GETM
-```
 
 #### Sección: Bloqueos
 
-- Si hay tareas bloqueantes: lista `- [KEY] Título`
+- Si hay tareas bloqueantes: lista de items `- [KEY] Título`
 - Si no hay: `No`
 
-Ejemplo con bloqueos:
+**REGLAS DE FORMATO CRÍTICAS**:
 
-```
-*¿Tienes algún bloqueo?*
-- [INT0012-5100] Tarea bloqueante
-```
-
-Ejemplo sin bloqueos:
-
-```
-*¿Tienes algún bloqueo?*
-No
-```
+1. SIEMPRE envolver el output completo en un bloque de código (triple backtick sin lenguaje)
+2. Los títulos de secciones DEBEN estar entre asteriscos: `*Título*`
+3. Cada item DEBE empezar con guión y espacio: `- `
+4. NO dejar línea en blanco entre el título de sección y el primer ítem
+5. NO agregar espacios adicionales entre items
+6. NO cambiar el orden de las secciones
+7. NO agregar explicaciones o comentarios adicionales fuera del bloque de código
 
 ---
 

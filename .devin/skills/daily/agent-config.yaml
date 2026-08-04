@@ -3,16 +3,18 @@ atlassian:
 
 jira:
   activeStatuses:
-    - "En proceso"
-    - "In Progress"
+    - 'En curso'
+    - 'En proceso'
+    - 'In Progress'
 
   blockerStatuses:
-    - "Comentarios"
-    - "Comments"
+    - 'Comentarios'
+    - 'Comments'
+    - 'Bloqueado'
 
 calendar:
   excludedMeetings:
-    - "[MX26955-7][GETM] The best Team"
+    - '[MX26955-7][GETM] The best Team'
 
 output:
   language: es

@@ -57,6 +57,10 @@ Reglas:
 - Mantener exactamente los títulos.
 - Mantener los caracteres `*`.
 - Mantener el formato con listas utilizando `-`.
+- Si el cliente de chat interpreta markdown, escapar `*` y `-` con `\` para que los caracteres sean visibles.
+- Dejar una línea en blanco entre el título de sección y el primer ítem.
+- Cada ítem debe estar en su propia línea; si se escapan los guiones, agregar dos espacios al final de cada línea de ítem para forzar el salto de línea.
+- No agregar espacios adicionales entre los ítems, salvo los dos espacios del salto de línea.
 - No agregar encabezados.
 - No agregar introducciones.
 - No agregar explicaciones.
@@ -129,11 +133,11 @@ Una lista de tareas.
 
 ---
 
-## R002 - Eliminar duplicados
+## R002 - Eliminar duplicados por sección
 
 Una tarea puede tener múltiples worklogs.
 
-La tarea debe aparecer una sola vez en la Daily.
+Una tarea o reunión no debe aparecer repetida dentro de la misma sección de la Daily. Sin embargo, puede aparecer tanto en `trabajo realizado` como en `trabajo planificado` si fue trabajada ayer y sigue activa hoy.
 
 ---
 
@@ -256,6 +260,18 @@ Si no existen tareas:
 
 No
 ```
+
+---
+
+## R009 - Worklogs de registro de horas asociados a sesiones
+
+Si un worklog pertenece a la tarea de registro de horas (`MX27694-10`) y su descripción coincide con el título de una reunión del día hábil anterior, no se debe mostrar la tarea de Jira. En su lugar, se representa el trabajo realizado como sesión:
+
+```
+- [SESIONES] Nombre de la reunión
+```
+
+**Ejemplo:** un worklog con `issueId` `166049` y descripción que coincide con la reunión `Liberación GETM` se muestra como `- [SESIONES] Liberación GETM`.
 
 ---
 
