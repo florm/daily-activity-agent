@@ -1,0 +1,30 @@
+agent:
+  name: daily-activity-agent
+  language: es
+  timezone: America/Argentina/Buenos_Aires
+
+jira:
+  enabled: true
+
+  activeStatuses:
+    - En proceso
+    - In Progress
+
+  blockerStatuses:
+    - Comentarios
+    - Comments
+
+calendar:
+  enabled: true
+
+  excludedMeetings:
+    - [MX26955-7][GETM] The best Team
+
+tempo:
+  enabled: true
+
+daily:
+  rulesFile: docs/DAILY_RULES.md
+
+output:
+  format: markdown

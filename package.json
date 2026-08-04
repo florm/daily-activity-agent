@@ -1,0 +1,39 @@
+{
+  "name": "daily-activity-agent",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/application/engine.js",
+  "types": "dist/application/engine.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/application/engine.ts",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "auth:google": "tsx scripts/auth-google.ts",
+    "verify:google": "tsx scripts/verify-google-auth.ts",
+    "test:calendar": "tsx scripts/test-calendar.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.1.2",
+    "eslint": "^10.8.0",
+    "prettier": "^3.9.6",
+    "tsx": "^4.23.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "date-fns": "^3.6.0",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^17.4.2",
+    "googleapis": "^174.0.0"
+  }
+}
