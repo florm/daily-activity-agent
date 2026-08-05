@@ -41,7 +41,9 @@ function getGoogleAuthConfig(): {
 }
 
 function parseDate(dateString: string): Date {
-  const date = new Date(dateString);
+  // Parsear la fecha como local (no UTC) para evitar problemas de zona horaria
+  const [year, month, day] = dateString.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
   if (isNaN(date.getTime())) {
     throw new Error(`Invalid date format: ${dateString}`);
   }

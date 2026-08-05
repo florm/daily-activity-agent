@@ -3,7 +3,6 @@ import fs from 'fs';
 import path from 'path';
 import { HttpTempoClient } from '../src/infrastructure/tempo/httpTempoClient.js';
 import { ApiTokenTempoAuthProvider } from '../src/infrastructure/auth/tempoAuthProvider.js';
-import type { AgentConfig } from '../src/application/agentConfig.js';
 
 
 
@@ -55,21 +54,7 @@ async function main(): Promise<void> {
     const authProvider = new ApiTokenTempoAuthProvider(apiToken);
     const tempoClient = new HttpTempoClient(authProvider, accountId);
 
-    // Crear una configuración mínima para pasar a getWorklogs
-    const config: AgentConfig = {
-      jira: {
-        activeStatuses: [],
-        blockerStatuses: [],
-      },
-      calendar: {
-        excludedMeetings: [],
-      },
-      output: {
-        format: 'daily',
-      },
-    };
-
-    const timeEntries = await tempoClient.getWorklogs(targetDate, config);
+    const timeEntries = await tempoClient.getWorklogs(targetDate);
     console.log(`Found ${timeEntries.length} worklogs`);
 
     const output: TempoOutput = {

@@ -9,9 +9,9 @@
     "dev": "tsx watch src/application/engine.ts",
     "auth:google": "tsx scripts/auth-google.ts",
     "verify:google": "tsx scripts/verify-google-auth.ts",
-    "test:calendar": "tsx scripts/test-calendar.ts",
-    "test:calendar:debug": "tsx scripts/test-calendar-debug.ts",
-    "test:tempo": "tsx scripts/test-tempo.ts",
+    "test:calendar": "tsx tests/test-calendar.ts",
+    "test:calendar:debug": "tsx tests/test-calendar-debug.ts",
+    "test:tempo": "tsx tests/test-tempo.ts",
     "fetch:calendar": "tsx scripts/fetch-calendar.ts",
     "fetch:tempo": "tsx scripts/fetch-tempo.ts"
   },

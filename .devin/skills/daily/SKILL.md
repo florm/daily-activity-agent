@@ -58,6 +58,7 @@ Si el usuario solicita algo fuera de este dominio, responde que solo puedes gene
 
 Lee `.devin/skills/daily/agent-config.yaml` y extrae:
 
+- `jira.projectKey`: clave del proyecto Jira (ej: MX27694)
 - `jira.activeStatuses`: estados que definen tareas activas
 - `jira.blockerStatuses`: estados que definen tareas bloqueantes
 - `calendar.excludedMeetings`: lista de reuniones a excluir
@@ -102,8 +103,9 @@ Invoca `mcp_call_tool` con:
 - **server_name**: `atlassian-mcp-server`
 - **tool_name**: `searchJiraIssuesUsingJql`
 - **arguments**:
-  - **jql**: `assignee = currentUser() AND status IN ("En proceso", "In Progress")`
+  - **jql**: `assignee = currentUser() AND status IN ("En proceso", "In Progress") AND project = MX27694`
     - Reemplaza los estados con los valores de `jira.activeStatuses` de la configuración
+    - Reemplaza el proyecto con el valor de `jira.projectKey` de la configuración
   - **limit**: 250
 
 Extrae de cada issue:
@@ -119,8 +121,9 @@ Invoca `mcp_call_tool` con:
 - **server_name**: `atlassian-mcp-server`
 - **tool_name**: `searchJiraIssuesUsingJql`
 - **arguments**:
-  - **jql**: `assignee = currentUser() AND status IN ("Comentarios", "Comments")`
+  - **jql**: `assignee = currentUser() AND status IN ("Comentarios", "Comments") AND project = MX27694`
     - Reemplaza los estados con los valores de `jira.blockerStatuses` de la configuración
+    - Reemplaza el proyecto con el valor de `jira.projectKey` de la configuración
   - **limit**: 250
 
 Extrae de cada issue:
@@ -227,6 +230,7 @@ Antes de generar la respuesta, verifica:
 - ✓ `worklogDate` no es posterior a `targetDate`
 - ✓ Cada tarea en "trabajo realizado" tiene `key` y `title`
 - ✓ Cada reunión tiene `title`, `start` y `end`
+- ✓ Todas las tareas (trabajo realizado, planificado y bloqueos) pertenecen al proyecto `jira.projectKey`
 
 Si alguna validación falla, reporta el error específico y no generes la Daily.
 

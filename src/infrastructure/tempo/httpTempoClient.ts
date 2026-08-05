@@ -1,5 +1,4 @@
 import type { TimeEntry } from '../../domain/entities/timeEntry.js';
-import type { AgentConfig } from '../../application/agentConfig.js';
 import type { TempoAuthProvider } from '../auth/tempoAuthProvider.js';
 import type { TempoClient } from './tempoClient.js';
 
@@ -39,7 +38,7 @@ export class HttpTempoClient implements TempoClient {
     private readonly accountId: string
   ) { }
 
-  async getWorklogs(date: Date, _config: AgentConfig): Promise<readonly TimeEntry[]> {
+  async getWorklogs(date: Date): Promise<readonly TimeEntry[]> {
     const worklogs: TempoWorklog[] = [];
     let offset = 0;
 

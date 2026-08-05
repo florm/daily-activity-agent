@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import { ApiTokenTempoAuthProvider } from '../src/infrastructure/auth/tempoAuthProvider.js';
 import { HttpTempoClient } from '../src/infrastructure/tempo/httpTempoClient.js';
-import type { AgentConfig } from '../src/application/agentConfig.js';
 
 function getTempoAuthConfig(): {
   apiToken: string;
@@ -37,20 +36,6 @@ async function main(): Promise<void> {
   const authProvider = new ApiTokenTempoAuthProvider(apiToken);
   const tempoClient = new HttpTempoClient(authProvider, accountId);
 
-  // Crear una configuración mínima
-  const config: AgentConfig = {
-    jira: {
-      activeStatuses: [],
-      blockerStatuses: [],
-    },
-    calendar: {
-      excludedMeetings: [],
-    },
-    output: {
-      format: 'daily',
-    },
-  };
-
   // Probar con la fecha de ayer
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -58,7 +43,7 @@ async function main(): Promise<void> {
   console.log(`Fetching worklogs for: ${formatDate(yesterday)}\n`);
 
   try {
-    const timeEntries = await tempoClient.getWorklogs(yesterday, config);
+    const timeEntries = await tempoClient.getWorklogs(yesterday);
 
     console.log(`Total worklogs found: ${timeEntries.length}\n`);
 

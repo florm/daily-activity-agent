@@ -2,6 +2,7 @@ atlassian:
   cloudId: multiplica.atlassian.net
 
 jira:
+  projectKey: MX27694
   activeStatuses:
     - 'En curso'
     - 'En proceso'
