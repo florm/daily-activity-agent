@@ -3,15 +3,18 @@ atlassian:
 
 jira:
   projectKey: MX27694
+  worklogProjectKeys:
+    - MX27694
+    - INT0012
   activeStatuses:
-    - 'En curso'
-    - 'En proceso'
-    - 'In Progress'
+    - En curso
+    - En proceso
+    - In Progress
 
   blockerStatuses:
-    - 'Comentarios'
-    - 'Comments'
-    - 'Bloqueado'
+    - Comentarios
+    - Comments
+    - Bloqueado
 
 calendar:
   excludedMeetings:

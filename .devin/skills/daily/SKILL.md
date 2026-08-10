@@ -58,7 +58,8 @@ Si el usuario solicita algo fuera de este dominio, responde que solo puedes gene
 
 Lee `.devin/skills/daily/agent-config.yaml` y extrae:
 
-- `jira.projectKey`: clave del proyecto Jira (ej: MX27694)
+- `jira.projectKey`: clave del proyecto Jira principal (ej: MX27694)
+- `jira.worklogProjectKeys`: lista de proyectos permitidos para worklogs (ej: [MX27694, INT0012])
 - `jira.activeStatuses`: estados que definen tareas activas
 - `jira.blockerStatuses`: estados que definen tareas bloqueantes
 - `calendar.excludedMeetings`: lista de reuniones a excluir
@@ -187,7 +188,8 @@ Construye un mapa `issueId -> { key, title, status }` para resolver cada worklog
 
 1. Para cada worklog en `.tmp/tempo.json`:
    - Obtener el `issueId`
-   - Resolver a `{ key, title }` usando el mapa del paso 8
+   - Resolver a `{ key, title, projectKey }` usando el mapa del paso 8
+   - Verificar que el `projectKey` de la tarea esté en `jira.worklogProjectKeys`
    - Agrupar por `issueId` (deduplicar tareas con múltiples worklogs)
    - Ordenar por `startedAt` del primer worklog de cada tarea
 
@@ -195,7 +197,11 @@ Construye un mapa `issueId -> { key, title, status }` para resolver cada worklog
    - Si un worklog pertenece a la tarea `MX27694-10` (Registro horas GETM) y su descripción coincide con el título de una reunión del `worklogDate`, no se muestra como tarea Jira.
    - En su lugar, se representa como `- [SESIONES] Nombre de la reunión` en `trabajo realizado`.
 
-3. Resultado: lista de tareas únicas ordenadas cronológicamente
+3. **Tareas de INT0012 (Actividades Internas)**:
+   - Si una tarea pertenece al proyecto INT0012, usar la descripción del worklog en lugar del título de la tarea de Jira.
+   - Formato: `- [KEY] Descripción del worklog`
+
+4. Resultado: lista de tareas únicas ordenadas cronológicamente
 
 #### Trabajo planificado
 
@@ -230,7 +236,8 @@ Antes de generar la respuesta, verifica:
 - ✓ `worklogDate` no es posterior a `targetDate`
 - ✓ Cada tarea en "trabajo realizado" tiene `key` y `title`
 - ✓ Cada reunión tiene `title`, `start` y `end`
-- ✓ Todas las tareas (trabajo realizado, planificado y bloqueos) pertenecen al proyecto `jira.projectKey`
+- ✓ Todas las tareas en "trabajo realizado" pertenecen a proyectos en `jira.worklogProjectKeys`
+- ✓ Todas las tareas en "trabajo planificado" y "bloqueos" pertenecen al proyecto `jira.projectKey`
 
 Si alguna validación falla, reporta el error específico y no generes la Daily.
 
@@ -275,9 +282,10 @@ El contenido dentro del bloque debe ser exactamente:
 2. Los títulos de secciones DEBEN estar entre asteriscos: `*Título*`
 3. Cada item DEBE empezar con guión y espacio: `- `
 4. NO dejar línea en blanco entre el título de sección y el primer ítem
-5. NO agregar espacios adicionales entre items
-6. NO cambiar el orden de las secciones
-7. NO agregar explicaciones o comentarios adicionales fuera del bloque de código
+5. NO dejar línea en blanco entre secciones (el último ítem de una sección va inmediatamente antes del título de la siguiente sección)
+6. NO agregar espacios adicionales entre items
+7. NO cambiar el orden de las secciones
+8. NO agregar explicaciones o comentarios adicionales fuera del bloque de código
 
 ---
 
